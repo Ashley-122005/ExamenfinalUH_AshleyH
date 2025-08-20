@@ -1,0 +1,104 @@
+﻿CREATE DATABASE examenfinaluh_ashley
+ GO
+
+CREATE TABLE Categorias (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    NombreCategoria NVARCHAR(100) NOT NULL
+);
+GO
+
+ CREATE TABLE Plantas (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    NombrePlanta NVARCHAR(100) NOT NULL,
+    Descripcion NVARCHAR(250),
+    Precio DECIMAL(10,2),
+    CategoriaId INT FOREIGN KEY REFERENCES Categorias(Id)
+);
+GO
+
+
+IF OBJECT_ID('dbo.sysdiagrams', 'U') IS NULL
+BEGIN
+    CREATE TABLE dbo.sysdiagrams
+    (
+        name sysname NOT NULL,
+        principal_id int NOT NULL,
+        diagram_id int PRIMARY KEY IDENTITY,
+        version int,
+        definition varbinary(max)
+    );
+END
+GO
+
+
+CREATE PROCEDURE sp_InsertPlanta
+    @NombrePlanta NVARCHAR(100),
+    @Descripcion NVARCHAR(250),
+    @Precio DECIMAL(10,2),
+    @CategoriaId INT
+AS
+BEGIN
+    INSERT INTO Plantas (NombrePlanta, Descripcion, Precio, CategoriaId)
+    VALUES (@NombrePlanta, @Descripcion, @Precio, @CategoriaId);
+END
+GO
+
+
+IF OBJECT_ID('sp_UpdatePlanta', 'P') IS NOT NULL
+    DROP PROCEDURE sp_UpdatePlanta;
+GO
+
+CREATE PROCEDURE sp_UpdatePlanta
+    @Id INT,
+    @NombrePlanta NVARCHAR(100),
+    @Descripcion NVARCHAR(250),
+    @Precio DECIMAL(10,2),
+    @CategoriaId INT
+AS
+BEGIN
+    UPDATE Plantas
+    SET NombrePlanta = @NombrePlanta,
+        Descripcion = @Descripcion,
+        Precio = @Precio,
+        CategoriaId = @CategoriaId
+    WHERE Id = @Id;
+END
+GO
+
+IF OBJECT_ID('sp_DeletePlanta', 'P') IS NOT NULL
+    DROP PROCEDURE sp_DeletePlanta;
+GO
+
+CREATE PROCEDURE sp_DeletePlanta
+    @Id INT
+AS
+BEGIN
+    DELETE FROM Plantas WHERE Id = @Id;
+END
+GO
+
+IF OBJECT_ID('sp_GetPlantasPorCategoria', 'P') IS NOT NULL
+    DROP PROCEDURE sp_GetPlantasPorCategoria;
+GO
+
+CREATE PROCEDURE sp_GetPlantasPorCategoria
+    @CategoriaId INT
+AS
+BEGIN
+    SELECT * FROM Plantas WHERE CategoriaId = @CategoriaId;
+END
+GO
+
+IF OBJECT_ID('sp_ReportPlantasPorCategoria', 'P') IS NOT NULL
+    DROP PROCEDURE sp_ReportPlantasPorCategoria;
+GO
+
+CREATE PROCEDURE sp_ReportPlantasPorCategoria
+AS
+BEGIN
+    SELECT c.NombreCategoria, COUNT(p.Id) AS CantidadPlantas
+    FROM Categorias c
+    LEFT JOIN Plantas p ON c.Id = p.CategoriaId
+    GROUP BY c.NombreCategoria;
+END
+GO
